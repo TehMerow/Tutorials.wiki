@@ -1,21 +1,22 @@
 *This tutorial covers the basics for handling toon shading is the Cycles Render engine. From creating the material to adjusting the render settings to achieve the desired effect*
 
+# Toon Shading? What's that?
 
 Toon shading seems like it's something that would be quite easy to do so, you give it a try in cycles and there's nothing but problems. There's weird shading artifacts, it's not doing two tone shading it's all a mess. Here I would like to demystify how you can do toon shading in cycles.
 
-## What even is a Cycles?
+# What even is a Cycles?
 
 ---
 
 **Cycles** is a very powerful raytraced (or Path Traced) render engine that can create beautiful *photo-realistic* images and create realistic shading with ease, but what we want to do is mess with the way it works to create non photorealistic shading, Or NPR. Considering how this is a raytracing engine it's going to take a little more work than adding a *Toon BSDF* and hitting render.
 
-## Alright Alright, Show me The Material
+# Alright Alright, Show me The Material
 
 ---
 
 There are two ways to handle toon shading inside of cycles, one is by using the *Toon BSDF* and the other is to make a more complicated node tree by doing it manually. Lets start with easy one.
 
-### Basic Toon Shader
+## Basic Toon Shader
 
 ![basic toon render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/basic_toon_render.png?raw=true)
 
@@ -35,7 +36,7 @@ The Size of both of the shader nodes will control the size and the **Color** of 
 
 From here you can connect your textures or vertex color to the *Color Input* of the diffuse toon and any sort of normal map or bump map to the Normal inputs using a Normal Map node or Bump node respectively which will control the look of the shading. For Example Use a *Noise Texture* Node to make the shading a little wobbly.
 
-### Not so Basic Toon Shader
+## Not so Basic Toon Shader
 
 ![handmade render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/handmade_render.png?raw=true)
 
@@ -115,25 +116,24 @@ Blender 2.8+ is similar but different. Here, The *Ambient Occlusion* is hidden i
 
 ![AO with Blender 2.8+](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/world_ao_blender_28.png?raw=true)
 
-## Using Denoising to Clean up 
+# Using Denoising to Clean up 
 
 Blender has some really good denoising tools that will help making those renders look super cool. It will also help you speed up your renders by having to use less samples and cleanup toon shading. 
 
 Personally, the max render samples I use on all renders ever since denoising was added is 8 samples. Some might say that you need 100's or thousands of samples to get the job done but luckily with NPR and toon shading you don't really need that much.
 
-### Noisy Image
-
+## Noisy Image
 ![noise render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/render_noisy.png?raw=true)
 
 Noisy Image with an AO Factor of 0.36 at 8 samples
 
-### Denoised Image
+## Denoised Image
 ![denoise render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/render_denoised.png?raw=true)
 
 Denoise Image with an AO Factor 0.36 at 8 samples with Fast OpenImageDenoise
 
 
-## In Conclusion
+# In Conclusion
 
 By using the things covered in this tutorial you can achieve pretty fancy looking toon shading inside of cycles. It might take a little work but hey, It's fun! You might wonder: "Why not just use eevee its way easier" and to that I say, sure, What ever toolset you want to use go for it! ~~And I'm stuck on cycles because I'm using a potato of a computer and it takes 5 to 30 seconds for a eevee material to compile~~ I'll be covering eevee toon shaders as well don't you worry.
 
