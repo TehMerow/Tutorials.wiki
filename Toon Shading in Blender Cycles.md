@@ -1,5 +1,3 @@
-# Toon Shading in Blender with Cycles
-
 *This tutorial covers the basics for handling toon shading is the Cycles Render engine. From creating the material to adjusting the render settings to achieve the desired effect*
 
 
