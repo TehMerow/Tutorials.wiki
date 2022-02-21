@@ -1,0 +1,142 @@
+# Toon Shading in Blender with Cycles
+
+*This tutorial covers the basics for handling toon shading is the Cycles Render engine. From creating the material to adjusting the render settings to achieve the desired effect*
+
+
+Toon shading seems like it's something that would be quite easy to do so, you give it a try in cycles and there's nothing but problems. There's weird shading artifacts, it's not doing two tone shading it's all a mess. Here I would like to demystify how you can do toon shading in cycles.
+
+## What even is a Cycles?
+
+---
+
+**Cycles** is a very powerful raytraced (or Path Traced) render engine that can create beautiful *photo-realistic* images and create realistic shading with ease, but what we want to do is mess with the way it works to create non photorealistic shading, Or NPR. Considering how this is a raytracing engine it's going to take a little more work than adding a *Toon BSDF* and hitting render.
+
+## Alright Alright, Show me The Material
+
+---
+
+There are two ways to handle toon shading inside of cycles, one is by using the *Toon BSDF* and the other is to make a more complicated node tree by doing it manually. Lets start with easy one.
+
+### Basic Toon Shader
+
+![basic toon render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/basic_toon_render.png?raw=true)
+
+After creating a material you can delete the Principled BSDF and replace it with a Toon BSDF and connect it with the material output. 
+
+![toon_basic](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_basic.png?raw=true)
+
+That's it, Thanks for reading!
+
+just kidding 😁
+
+To Achieve a glossy look as well, duplicate the *Toon BSDF*, change the type from Diffuse to Glossy and add the two together with an **Add Shader node**. You might thing it would be better to use a **mix shader** however it doesn't work as well. Since the the output of the Glossy mode is black for the darkest values and white for the specular highlights the mix shader won't handle it as well. 
+
+The Size of both of the shader nodes will control the size and the **Color** of the *Glossy Toon BSDF* will control the brightness of the highlights
+
+![toon_with_glossy](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_plus_glossy.png?raw=true)
+
+From here you can connect your textures or vertex color to the *Color Input* of the diffuse toon and any sort of normal map or bump map to the Normal inputs using a Normal Map node or Bump node respectively which will control the look of the shading. For Example Use a *Noise Texture* Node to make the shading a little wobbly.
+
+### Not so Basic Toon Shader
+
+![handmade render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/handmade_render.png?raw=true)
+
+This method takes advantage of lambert shading to achieve the toon effect. however, because Blender doesn't allow you to acquire the light direction vector this one is kind of a hack.
+
+* Start by adding an Empty to your scene and renaming it to "Toon Light Source" maybe move it off to the side a little bit. I recommend a location of (1, -1, 1)"xyz".  
+
+* Back in the shader editor add a Texture Coordinate node and select the empty with the "Object"  selector on the Texture Coordinate node. From here you will add a two Vector Math node and set them both to Normalize, connect the Generated slot to the first Normalize node and the Object slot to the second Normalize node
+
+* Next add another Vector Math node and connect the Object Coordinate Normalize to it, set it to Subtract and set the top value to (1,1,1), make sure the output of the Object Coordinate normalize is connected to the bottom input slot of the Subtract Vector node, this is used to invert the input value. Alternatively you can use a Color Invert node.
+
+* Create a final Vector Math Node and set it to Dot Product, connect Generated Normalize output to the first input of the Dot Product and the subtract output to the second Input
+
+Since that's a lot to take in here's an image to demonstrate 
+
+![lambert shading nodes](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_lambert.png?raw=true)
+
+This creates a basic Lambert shading that is quite useful, for example, you can use it as the coordinate of a texture to have that texture follow the shading point, or you can use a ColorRamp to dictate which colors are used where. What we're going to use is something that gives you a lot more control than a ColorRamp, we're going to be using the Map Range Node
+
+The Map Range node allows you to take an input value and map it onto another value. For example you can take an input of 0-1 and map it onto a range of 1 > 10 or -1 > 1. There are also a couple of Interpolation Methods of which controls how the numbers are re-mapped. For toon shading we're going to be using the *Stepped Linear* Method.
+
+The benefit of using the Stepped Linear is that it gives us a *Steps* value. This value controls how man stops there are between 0 and 1. For this tutorial we have it set as 1.0 so we have two tone shading however it can be adjusted to change it to three tone or 4 tone or even more tone shading. 
+
+With this we have more fine tuned control over how the values are mapped
+
+![map_ranging the dot product output](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_range_mapping.png?raw=true)
+
+There are two here, one to control the **Shadow Size** and one to control the **Highlight Size**. Which the From Min values of each control and the to max controls the brightness
+
+Finally we can add these values to create both of out shadings
+
+We're going to be doing this with **MixRGB nodes**
+
+![adding colors together with mixrgb](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_adding_color.png?raw=true)
+
+The **Multiply** node takes the **Texture** input, which can be your texture, RGB color or vertex color, and **multiplies** it with the shadow. This connects to a **Screen** Mix RGB where the highlight connects as well. Both of which are connected to the Output.
+
+This method isn't as robust as the basic toon shader because it only works on one "light source"(ie the empty) however it works in a pinch and is great if you only want one light source
+
+# Render Settings
+
+Even though you got the toon shading worked out it still doesn't look great, the handmade toon shader looks good but the basic one doesn't. There are a few tricks I've learned over the years to fix this so lets go over them.
+
+There is a basic setup that's needed in order to make cycles work with toon shading. First, you've got to change some things. 
+
+## Max Bounces
+
+Under the Blender render tab there is a **Light Paths > Max Bounces** section. In normal conditions this dictates how many bounces are being used with each ray. The default values we see here are fine for Photorealism but I don't need **THAT** many bounces for toon shading. 
+
+The simple solution is to just turn it off. Some values in Blender treat 0 as infinity or as "use the same as a similar value" but luckily the **Total Bounces** sees 0 as 0 and since we're doing toon shading we should need more than 0 through 2.
+
+![Light Paths max Bounces tab for Toon Shading](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/toon_cycles_bounces.png?raw=true)
+
+## Ambient Occlusion
+
+This one is one that stumped me for a while, Even though you have your max bounces set to zero and you're using a toon BSDF there is still a gradient falloff in shadow. This simply won't do when you're doing any sort of Non Photoreal render. For this we're going to be utilizing **Ambient Occlusion**, but more specifically a quirk of it.
+
+### What even is Ambient Occlusion?
+
+Ambient Occlusion is the effect where shadows will accumulate in corners of things that are close by. This effect can be used to great affect when doing any sort of render and will help make things better. 
+
+![ao example](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/AO_example.png?raw=true)
+
+But there is a quirk that allows us to get rid of all those weird gradients on our toon shaded renders.
+
+Since **Ambient Occlusion** changed in Blender 3.x we're going to cover both
+
+### Ambient Occlusion with Blender 3.x
+
+Under the light paths tab we were in earlier scroll down to ***Fast GI Approximation*** and click on the little checkbox to turn it on. Click on the little chevron next to it to open it up. In here we can adjust the AO settings, In this can we will be changing the method from *Replace* to *Add* and then setting the distance to 0. From here we can adjust the *AO Factor* Slider to adjust the darkness of our shadows.
+
+![AO with Blender 3x](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/fast_gi_AO_blender_3.png?raw=true)
+
+### Ambient Occlusion with Blender 2.8+
+
+Blender 2.8+ is similar but different. Here, The *Ambient Occlusion* is hidden inside of the World Tab. Activate it by clicking on the Checkbox and open it up by clicking on the arrow. We don't have to ability to change the mode but it works basically the same as the *Add* mode in Blender 3.x. Set the Distance to 0 and the *Factor* slider will control the darkness of our shadows.
+
+![AO with Blender 2.8+](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/world_ao_blender_28.png?raw=true)
+
+## Using Denoising to Clean up 
+
+Blender has some really good denoising tools that will help making those renders look super cool. It will also help you speed up your renders by having to use less samples and cleanup toon shading. 
+
+Personally, the max render samples I use on all renders ever since denoising was added is 8 samples. Some might say that you need 100's or thousands of samples to get the job done but luckily with NPR and toon shading you don't really need that much.
+
+### Noisy Image
+
+![noise render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/render_noisy.png?raw=true)
+
+Noisy Image with an AO Factor of 0.36 at 8 samples
+
+### Denoised Image
+![denoise render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/render_denoised.png?raw=true)
+
+Denoise Image with an AO Factor 0.36 at 8 samples with Fast OpenImageDenoise
+
+
+## In Conclusion
+
+By using the things covered in this tutorial you can achieve pretty fancy looking toon shading inside of cycles. It might take a little work but hey, It's fun! You might wonder: "Why not just use eevee its way easier" and to that I say, sure, What ever toolset you want to use go for it! ~~And I'm stuck on cycles because I'm using a potato of a computer and it takes 5 to 30 seconds for a eevee material to compile~~ I'll be covering eevee toon shaders as well don't you worry.
+
+At the end of the day, this isn't the 'End all Be all' of Toon Tutorials but these are the tricks that I've learned over the years before eevee was a thing.
