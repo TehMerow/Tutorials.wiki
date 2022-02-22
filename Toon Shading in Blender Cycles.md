@@ -2,17 +2,15 @@
 
 # Toon Shading? What's that?
 
-Toon shading seems like it's something that would be quite easy to do so, you give it a try in cycles and there's nothing but problems. There's weird shading artifacts, it's not doing two tone shading it's all a mess. Here I would like to demystify how you can do toon shading in cycles.
+Toon Shading, Two Tone Shading or [Cel Shading](https://en.wikipedia.org/wiki/Cel_shading) (It has many names) is a shading technique used to to emulate the shading found in traditional animation like cartoons and anime. Considering how in traditional animation each frame is drawn by hand, realistic shading isn't possible on foreground elements like Characters that is animated every frame (or at least, would be extremely difficult and time consuming). Background elements can get away with having a little more realistic shading and rendering since it's not done every frame.
+
+In Cycles, Toon shading seems like it's something that would be quite easy to do. You give it a try and there's nothing but problems. There's weird shading artifacts, it's not doing two tone shading it's all a mess, highlights don't make any sense. Here I would like to demystify how you can do toon shading in cycles. 
 
 # What even is a Cycles?
-
----
 
 **Cycles** is a very powerful raytraced (or Path Traced) render engine that can create beautiful *photo-realistic* images and create realistic shading with ease, but what we want to do is mess with the way it works to create non photorealistic shading, Or NPR. Considering how this is a raytracing engine it's going to take a little more work than adding a *Toon BSDF* and hitting render.
 
 # Alright Alright, Show me The Material
-
----
 
 There are two ways to handle toon shading inside of cycles, one is by using the *Toon BSDF* and the other is to make a more complicated node tree by doing it manually. Lets start with easy one.
 
