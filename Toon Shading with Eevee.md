@@ -1,0 +1,62 @@
+*In this tutorial we will be covering how to handle toon shading inside of the Eevee Render engine inside of Blender*
+
+# What even is a 'Toon Shading'
+
+![render demonstrating shading](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/render.png?raw=true)
+
+Toon Shading, Two Tone Shading or [Cel Shading](https://en.wikipedia.org/wiki/Cel_shading) (It has many names) is a shading technique used to to emulate the shading found in traditional animation like cartoons and anime. Considering how in traditional animation each frame is drawn by hand, realistic shading isn't possible on foreground elements like Characters that is animated every frame (or at least, would be extremely difficult and time consuming). Background elements can get away with having a little more realistic shading and rendering since it's not done every frame.
+
+Unlike the methods covered in the [Cycles Toon Shading Tutorial](), toon shading in eevee is much more simple.
+
+# The Material
+
+Once you've created a new material for your object, or an existing one, we can now remove the Principled BSDF node or just move it to the side and disconnect it from the material output. From here we can add a new **Diffuse BSDF Shader** from the add shader menu and place it in the node tree. 
+
+Similar to the [Not So Basic shader](https://github.com/TehMerow/Tutorials/wiki/Toon-Shading-in-Blender-Cycles#not-so-basic-toon-shader) in the [Cycles Toon Shading Tutorial](https://github.com/TehMerow/Tutorials/wiki/Toon-Shading-in-Blender-Cycles#not-so-basic-toon-shader) we're going to be getting the shading point of of the light source and use that to control the two tone shading. Instead of using Vector Math and Object Coordinates we're going to be using a node that is exclusive to Eevee which is the **[Shader to RGB Node](https://docs.blender.org/manual/en/latest/render/shader_nodes/converter/shader_to_rgb.html)**. This Node will take the output of any shader and turn it in to a RGB value that can be manipulated.
+
+# Shading
+
+## Using Shader to RGB
+
+Connect the **Diffuse BSDF Output** to the **Shader to RGB** Input an we've got our shading point. With this we can use it to control the texture coordinates of a texture, the gradient of a color ramp or multiply it with a color/texture. One might think it's a good idea to connect your Color Texture to the color input of the Diffuse BSDF but this won't work because since we're using the output of the Shader to RGB node as a Shading point the luminance values of the texture will affect shading.
+
+![Diffuse BSDF Connected to a Shader to RGB Node](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/diffuse_to_shader_to_rgb.png?raw=true)
+
+## Using a ColorRamp
+
+One Method that is used to create a toon effect is to connect the output of the **Shader to RGB node** to a **[ColorRamp](https://docs.blender.org/manual/en/latest/render/shader_nodes/converter/color_ramp.html?highlight=color%20ramp)**, set the ColorRamp to *Constant interpolation* and manually create the shading stops with colors. 
+
+![Creating Toon Shading with a ColorRamp](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/color_ramp.png?raw=true)
+
+Where this technique can work wonders it has it's own limitations. For one, it makes it more difficult to wrap the nodes up into a group node because at the time there is no ColorRamp input type for Node Groups. Another limitation is that the color stops will all be bunched up on the left side of the gradient because the color values are way to high for the ramp to handle.
+
+## Using The Map Range Node (My Preferred Method)
+
+Since the output of the Shader to RGB node is just a Color value we can connect the input to a Map Range node and control the cutoff of shading. A Benefit of this is that you have finer tuned control over the shading cutoff and can be easily wrapped up into a group node since the inputs of a Map Range are numbers. 
+
+Simply add a **[Map Range node](https://docs.blender.org/manual/en/latest/render/shader_nodes/converter/map_range.html)** to your Node Tree and connect the output of the **Shader to RGB node** to the *Value* Input of the Map range and set the interpolation mode to **Stepped Linear**. The steps of the Stepped linear mode will control how many brightness steps there are, for two tone shading we set the step value to 1.0, three tone shading a value of 2.0
+
+
+![Map Range Stepped Linear Toon Shading](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/map_range_nodes.png?raw=true)
+
+Here we can see another Map Range node labeled as High Light. This is an optional node that is used to control the specular high light of the shading.
+
+## Adding it Together
+
+From here, we can use **MixRGB** nodes to add color. To add the lowlight shading to a texture create a MixRGB node and set it to **Multiply**, connect the Map Range output to the second Color Input of the MixRGB node and the Color Texture to the first Color Input. The Factor slider will control how dark the lowlight shading is.
+
+By adding another **MixRGB** node after the Multiply node we can bring in the highlights by connecting the High Light Map Range to the Color2 Input of the second one and setting the mode to **Screen**, if you used the color ramp method this can be skipped.
+
+![Map Range Stepped linear toon shading with highlight](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/mix_rgb_nodes.png?raw=true)
+
+And Finally you can connect the output of the Screen Node to the Material Outputs Surface Input itself or a Emission Shader.
+
+## Glossiness
+
+Sometimes you might need a shiny material that will change based on view and lighting, with eevee toon this is a lot easier than one might think. Simply mix a Glossy BSDF with the Diffuse BSDF at the beginning of the material with a Mix Shader or an Add Shader and you get those shiny materials.
+
+![Glossy node setup](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/glossy_setup.png?raw=true)
+
+# Conclusion
+
+These are the tricks that I've picked up over time with eevee and non photoreal shading, most of the time the color ramp approach will seem best especially because you can manually adjust the colors of each color stop for example if it's a warm evening scene the colors might have a warmer tone to them and the color ramp can accommodate that. However the Map Range method will allow faster iteration especially if you wrap it inside of a group node.

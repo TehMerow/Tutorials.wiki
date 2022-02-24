@@ -38,13 +38,14 @@ From here you can connect your textures or vertex color to the *Color Input* of 
 
 ![handmade render](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/cycles_toon_shading_tutorial/handmade_render.png?raw=true)
 
-This method takes advantage of lambert shading to achieve the toon effect. however, because Blender doesn't allow you to acquire the light direction vector this one is kind of a hack.
+This method takes advantage of [lambert shading](https://en.wikipedia.org/wiki/Lambertian_reflectance) to achieve the toon effect. however, because Blender doesn't allow you to acquire the light direction vector this one is kind of a hack. This method uses a minor amount of Vector Math but don't worry it's not super complicated.
 
 * Start by adding an Empty to your scene and renaming it to "Toon Light Source" maybe move it off to the side a little bit. I recommend a location of (1, -1, 1)"xyz".  
 
-* Back in the shader editor add a Texture Coordinate node and select the empty with the "Object"  selector on the Texture Coordinate node. From here you will add a two Vector Math node and set them both to Normalize, connect the Generated slot to the first Normalize node and the Object slot to the second Normalize node
+* Back in the shader editor add a Texture Coordinate node and select the empty with the "Object"  selector on the Texture Coordinate node. From here you will add a two Vector Math node and set them both to Normalize, connect the Generated slot to the first Normalize node and the Object slot to the second Normalize node.
+* * The **Object Coordinates** are in world space so we use the *Normalize Vector Node* to clamp it a length of 1.0 to ensure no problems are caused. This can be omitted if need be
 
-* Next add another Vector Math node and connect the Object Coordinate Normalize to it, set it to Subtract and set the top value to (1,1,1), make sure the output of the Object Coordinate normalize is connected to the bottom input slot of the Subtract Vector node, this is used to invert the input value. Alternatively you can use a Color Invert node.
+* Next add another Vector Math node and connect the Object Coordinate Normalize to it, set it to Subtract and set the top value to (1,1,1), make sure the output of the *Object Coordinate Normalize Node* is connected to the bottom input slot of the *Subtract Vector Node*, this is used to invert the input value. Alternatively you can use a *Color Invert Node*.
 
 * Create a final Vector Math Node and set it to Dot Product, connect Generated Normalize output to the first input of the Dot Product and the subtract output to the second Input
 
