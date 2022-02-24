@@ -1,5 +1,6 @@
 *In this tutorial we will be covering how to handle toon shading inside of the Eevee Render engine inside of Blender*
 
+*~7 Minute Read*
 # What even is a 'Toon Shading'
 
 ![render demonstrating shading](https://github.com/TehMerow/Tutorials/blob/main/wiki_images/eevee_toon_shading_tutorial/render.png?raw=true)
