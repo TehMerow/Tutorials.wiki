@@ -44,7 +44,7 @@ The reason why we use a Principled BSDF with these values is that the glTF expor
 
 Freestyle is another easy way of doing line art with Blender. Simply activate it in the Render panel, hit render, give it some time and boom you've got some Line Art. It gives you a lot of options to fiddle with and even a node editor and python support. However there are some drawbacks
 
-- Freestyle lines are only visible after you do a full render even in blender making it difficult to iterate on settings
+- Freestyle lines are only visible after you do a full render even in eevee making it difficult to iterate on settings
 - The parameter settings are confusing and are difficult to edit because every change requires a re-render.
 - Only works inside of Blender, but lines can be exported as render layers or SVG strokes
 - If you have a high poly count freestyle will use a lot of RAM
